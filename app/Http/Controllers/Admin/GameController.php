@@ -58,7 +58,10 @@ class GameController extends Controller
         ]);
 
         if ($request->hasFile('photo')) {
-            $data['photo'] = Storage::put('games', $request->file('photo'));
+            $file = $request->file('photo');
+            $filename = uniqid() . '.' . $file->extension();
+            $file->move(public_path('games'), $filename);
+            $data['photo'] = 'games/' . $filename;
         }
 
         Game::create($data);
@@ -95,10 +98,13 @@ class GameController extends Controller
         ]);
 
         if ($request->hasFile('photo')) {
-            if ($game->photo) {
-                Storage::delete($game->photo);
+            if ($game->photo && file_exists(public_path($game->photo))) {
+                unlink(public_path($game->photo));
             }
-            $data['photo'] = Storage::put('games', $request->file('photo'));
+            $file = $request->file('photo');
+            $filename = uniqid() . '.' . $file->extension();
+            $file->move(public_path('games'), $filename);
+            $data['photo'] = 'games/' . $filename;
         }
 
         $game->update($data);
@@ -109,8 +115,8 @@ class GameController extends Controller
 
     public function destroy(Game $game)
     {
-        if ($game->photo) {
-            Storage::delete($game->photo);
+        if ($game->photo && file_exists(public_path($game->photo))) {
+            unlink(public_path($game->photo));
         }
         $game->delete();
 

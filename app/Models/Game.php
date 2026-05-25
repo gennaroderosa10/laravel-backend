@@ -39,6 +39,6 @@ class Game extends Model
             return null;
         }
 
-        return asset('storage/' . $this->photo);
+        return asset($this->photo);
     }
 }
